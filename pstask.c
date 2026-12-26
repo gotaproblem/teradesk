@@ -31,6 +31,7 @@
 #include "lists.h"						/* LSTYPE, needed by slider.h */
 #include "slider.h"						/* SLIDER, needed by icon.h */
 #include "xfilesys.h"					/* XFILE/XDIR/XATTR */
+#include "file.h"						/* fn_make_newname */
 #include "config.h"
 #include "font.h"
 #include "screen.h"
@@ -830,12 +831,22 @@ static void sm_wallpaper(void)
 
 	if (name[0] != 0)
 	{
-		/* stretch to fill, or fit keeping aspect */
+		/* the selector hands back its folder and mask (S:\BG\*.*) and
+		 * the name apart: put them together, or PSIMG is asked for the
+		 * mask - why no wallpaper was ever set from here */
+		char *full = fn_make_newname(path, name);
 
-		b = form_alert(2, "[1][Scale the wallpaper|to the screen how?][Stretch|Fit|Cancel]");
+		if (full != NULL)
+		{
+			/* stretch to fill, or fit keeping aspect */
 
-		if (b != 3)
-			dsk_wall_set(path, (b == 2) ? 1 : 0);
+			b = form_alert(2, "[1][Scale the wallpaper|to the screen how?][Stretch|Fit|Cancel]");
+
+			if (b != 3)
+				dsk_wall_set(full, (b == 2) ? 1 : 0);
+
+			free(full);
+		}
 	}
 
 	free(path);
