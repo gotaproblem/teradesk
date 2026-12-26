@@ -803,10 +803,23 @@ static void sm_wallpaper(void)
 	/* start the selector in the current wallpaper's folder, or the
 	 * bespoke default S:\BG (the hostfs share the installer populates) */
 
+	/* mask *.*: the emulator reads PNG, JPEG and GEM .IMG/XIMG pictures,
+	 * and a GEM file selector takes one pattern only */
 	if (options.wallp[0] != 0)
-		strsncpy(start, options.wallp, sizeof(start));
+	{
+		char *slash;
+
+		strsncpy(start, options.wallp, sizeof(start) - 4);
+		slash = strrchr(start, '\\');
+		if (slash == NULL)
+			slash = strrchr(start, '/');
+		if (slash != NULL)
+			strcpy(slash + 1, "*.*");
+		else
+			strcpy(start, "S:\\BG\\*.*");
+	}
 	else
-		strcpy(start, "S:\\BG\\*.JPG");
+		strcpy(start, "S:\\BG\\*.*");
 
 	name[0] = 0;
 

@@ -41,7 +41,7 @@
 /*
  * The Bespoke Desktop wallpaper.
  *
- * The 'wall' key in teradesk.inf names a PNG or JPG file - either on a
+ * The 'wall' key in teradesk.inf names a PNG, JPEG or GEM .IMG file - either on a
  * HOSTFS drive (S:\PIX\WALL.JPG or /s/pix/wall.jpg) or as a plain host
  * path on the Pi (/home/pistorm/wall.png). At startup the file is
  * decoded, scaled to the desktop work area and converted to the exact
