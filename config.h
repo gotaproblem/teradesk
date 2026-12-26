@@ -143,4 +143,5 @@ extern int chklevel;
 int CfgLoad(XFILE *f, const CfgEntry *tab, int maxs, int lvl);
 int CfgSave(XFILE *f, const CfgEntry *tab, int lvl, bool emp);
 int handle_cfg(XFILE *f, const CfgEntry *tab, int lvl0, int emp, int io, void *ini, void *def);
+int handle_cfg_n(XFILE *f, const CfgEntry *tab, int lvl0, int emp, int io, void *ini, void *def, int maxs);
 int handle_cfgfile( const char *name, const CfgEntry *tab, const char *ident, int io);

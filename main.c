@@ -951,7 +951,8 @@ static void opt_config(XFILE *file, int lvl, int io, int *error)
 
 		opt_default();
 
-		*error = CfgLoad(file, Options_table, MAX_KEYLEN, lvl);
+		/* psdr, wall and strt are paths: load them at full length */
+		*error = CfgLoad(file, Options_table, (int) sizeof(VLNAME), lvl);
 
 		if (*error >= 0)
 		{
