@@ -321,16 +321,38 @@ bool x_exist(const char *file, _WORD flags);		/* xfilesys.h, whose presets[] cla
  * missing file changes nothing (the preset's flat desk colour shows
  * instead). The caller redraws - dsk_themechanged() reloads it.
  */
+/*
+ * Is this wallpaper one a theme put there - BT_WALL_DIR<preset wall>.PNG
+ * for some preset? Being in BT_WALL_DIR is not enough: that is where the
+ * user's own pictures go too (S:\APJ-OS\BG\dreamer.img), and treating
+ * every file there as the theme's replaced the main desk's saved choice
+ * with the theme's picture at every start (26 Dec 2026).
+ */
+static bool bt_wall_ours(const char *have)
+{
+	char path[sizeof(BT_WALL_DIR) + 12];
+	size_t i;
+
+	for (i = 0; i < sizeof(presets) / sizeof(presets[0]); i++)
+	{
+		if (!presets[i].wall[0])
+			continue;
+		sprintf(path, "%s%s.PNG", BT_WALL_DIR, presets[i].wall);
+		if (stricmp(path, have) == 0)
+			return TRUE;
+	}
+	return FALSE;
+}
+
 static void bt_wall(const PRESET *p)
 {
 	char path[sizeof(BT_WALL_DIR) + 12];
-	_WORD n = (_WORD) (sizeof(BT_WALL_DIR) - 1);
 
 	const char *have = dsk_wall_main();		/* the main desk's wallpaper now */
 
 	if (!p->wall[0])
 		return;
-	if (have[0] && strnicmp(have, BT_WALL_DIR, n) != 0)
+	if (have[0] && !bt_wall_ours(have))
 		return;
 
 	sprintf(path, "%s%s.PNG", BT_WALL_DIR, p->wall);
