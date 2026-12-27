@@ -189,7 +189,7 @@ static CfgEntry const Options_table[] = {
 	CFG_D("tbtf", options.tbtf),	/* taskbar time format: 0 24h, 1 12h */
 	CFG_D("tbdf", options.tbdf),	/* taskbar date format: 0/1/2 */
 	CFG_S("psdr", options.psdir),	/* PiSTorm apps directory */
-	CFG_S("wall", options.wallp),	/* wallpaper image (PNG/JPG) */
+	CFG_S("wall", options.wallp),	/* wallpaper image (PNG/JPG/GEM IMG) */
 	CFG_D("walm", options.wallm),	/* wallpaper mode: 0 stretch, 1 fit */
 	CFG_S("strt", options.startp),	/* taskbar start button image (PNG/JPG) */
 	CFG_D("ncas", options.ncase),	/* names shown: 2 lower case, 1 "Name.ext", 0 off */
@@ -951,7 +951,8 @@ static void opt_config(XFILE *file, int lvl, int io, int *error)
 
 		opt_default();
 
-		*error = CfgLoad(file, Options_table, MAX_KEYLEN, lvl);
+		/* psdr, wall and strt are paths: load them at full length */
+		*error = CfgLoad(file, Options_table, (int) sizeof(VLNAME), lvl);
 
 		if (*error >= 0)
 		{

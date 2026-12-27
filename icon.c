@@ -3053,7 +3053,8 @@ void dsk_config(XFILE *file, int lvl, int io, int *error)
 	if (io == CFG_LOAD)
 		icn_labelboxes();
 
-	*error = handle_cfg(file, DskIcons_table, lvl, CFGEMP, io, rem_all_desks, dsk_default);
+	/* dwa1-3 are paths: load them at full length */
+	*error = handle_cfg_n(file, DskIcons_table, lvl, CFGEMP, io, rem_all_desks, dsk_default, (int) sizeof(VLNAME));
 
 	if (io == CFG_LOAD && *error >= 0)
 	{

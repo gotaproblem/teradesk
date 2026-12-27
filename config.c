@@ -683,13 +683,14 @@ int CfgLoad(XFILE *fp,					/* pointer to file definition structure */
  * In case of an error when loading, make default setup instead 
  */
 
-int handle_cfg(XFILE *fp,				/* open file definition data */
+int handle_cfg_n(XFILE *fp,				/* open file definition data */
 			   const CfgEntry *cfgtab,	/* pointer to configuration table used */
 			   int level,				/* nesting level */
 			   int emp,					/* if 0x0001 save empty fields, if 0x0002 skip all */
 			   int io,					/* CFG_SAVE or 1= save data;  0= load data */
 			   void *ini,				/* initial setup routine */
-			   void *def				/* default setup routine */
+			   void *def,				/* default setup routine */
+			   int maxs					/* longest string value loaded, incl. terminator */
 	)
 {
 	void (*initial_setup) (void) = ini;
@@ -716,7 +717,7 @@ int handle_cfg(XFILE *fp,				/* open file definition data */
 		if (ini)
 			initial_setup();
 
-		error = CfgLoad(fp, cfgtab, MAX_KEYLEN, level);
+		error = CfgLoad(fp, cfgtab, maxs, level);
 
 		if (error == EFRVAL && def != NULL)
 		{
@@ -733,6 +734,17 @@ int handle_cfg(XFILE *fp,				/* open file definition data */
 	}
 
 	return error;
+}
+
+
+/*
+ * As handle_cfg_n, with string values limited to MAX_KEYLEN (the classic
+ * limit; tables holding paths must use handle_cfg_n with sizeof(VLNAME))
+ */
+
+int handle_cfg(XFILE *fp, const CfgEntry *cfgtab, int level, int emp, int io, void *ini, void *def)
+{
+	return handle_cfg_n(fp, cfgtab, level, emp, io, ini, def, MAX_KEYLEN);
 }
 
 

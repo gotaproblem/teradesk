@@ -31,6 +31,7 @@
 #include "lists.h"						/* LSTYPE, needed by slider.h */
 #include "slider.h"						/* SLIDER, needed by icon.h */
 #include "xfilesys.h"					/* XFILE/XDIR/XATTR */
+#include "file.h"						/* fn_make_newname */
 #include "config.h"
 #include "font.h"
 #include "screen.h"
@@ -803,10 +804,23 @@ static void sm_wallpaper(void)
 	/* start the selector in the current wallpaper's folder, or the
 	 * bespoke default S:\BG (the hostfs share the installer populates) */
 
+	/* mask *.*: the emulator reads PNG, JPEG and GEM .IMG/XIMG pictures,
+	 * and a GEM file selector takes one pattern only */
 	if (options.wallp[0] != 0)
-		strsncpy(start, options.wallp, sizeof(start));
+	{
+		char *slash;
+
+		strsncpy(start, options.wallp, sizeof(start) - 4);
+		slash = strrchr(start, '\\');
+		if (slash == NULL)
+			slash = strrchr(start, '/');
+		if (slash != NULL)
+			strcpy(slash + 1, "*.*");
+		else
+			strcpy(start, "S:\\BG\\*.*");
+	}
 	else
-		strcpy(start, "S:\\BG\\*.JPG");
+		strcpy(start, "S:\\BG\\*.*");
 
 	name[0] = 0;
 
@@ -817,12 +831,22 @@ static void sm_wallpaper(void)
 
 	if (name[0] != 0)
 	{
-		/* stretch to fill, or fit keeping aspect */
+		/* the selector hands back its folder and mask (S:\BG\*.*) and
+		 * the name apart: put them together, or PSIMG is asked for the
+		 * mask - why no wallpaper was ever set from here */
+		char *full = fn_make_newname(path, name);
 
-		b = form_alert(2, "[1][Scale the wallpaper|to the screen how?][Stretch|Fit|Cancel]");
+		if (full != NULL)
+		{
+			/* stretch to fill, or fit keeping aspect */
 
-		if (b != 3)
-			dsk_wall_set(path, (b == 2) ? 1 : 0);
+			b = form_alert(2, "[1][Scale the wallpaper|to the screen how?][Stretch|Fit|Cancel]");
+
+			if (b != 3)
+				dsk_wall_set(full, (b == 2) ? 1 : 0);
+
+			free(full);
+		}
 	}
 
 	free(path);
